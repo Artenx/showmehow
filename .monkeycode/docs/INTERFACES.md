@@ -14,6 +14,7 @@
 | `PTAR_CONTENT_READY` | Content Script | 无 | 请求当前录制状态 |
 | `PTAR_STATE` | Background | `payload` | 将活动会话状态广播到内容脚本 |
 | `PTAR_RENAME_SESSION` | Dashboard | `sessionId`、`name` | 更新活动或已完成录制的自定义名称 |
+| `PTAR_DELETE_SESSION` | Dashboard | `sessionId` | 删除活动或已完成录制 |
 | `PTAR_CLEAR_ALL` | Dashboard | 无 | 清空本地活动会话和已完成会话 |
 
 ## 存储键
@@ -32,6 +33,7 @@
 | 类型 | 来源 | 主要数据 |
 |---|---|---|
 | `click` | Content Script | 标签、文本、选择器 |
+| `hover` | Content Script | 悬停目标、Tooltip 文本、来源 |
 | `input` | Content Script | 字段身份、值或遮蔽值 |
 | `keydown` | Content Script | 按键、修饰键、目标 |
 | `change` | Content Script | 控件身份、值或状态 |

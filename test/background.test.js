@@ -157,6 +157,21 @@ test('background renames active and completed sessions', async () => {
   assert.equal(storage.ptarSessions[0].name, 'Final QA');
 });
 
+test('background deletes active and completed sessions', async () => {
+  const { storage, send } = await createHarness();
+  const started = await send({ type: 'PTAR_START', tabId: 1 });
+  const activeId = started.active.id;
+  const activeDelete = await send({ type: 'PTAR_DELETE_SESSION', sessionId: activeId });
+  assert.equal(activeDelete.ok, true);
+  assert.equal(storage.ptarActiveSession, undefined);
+
+  const second = await send({ type: 'PTAR_START', tabId: 1 });
+  await send({ type: 'PTAR_STOP', tabId: 1 });
+  const completedDelete = await send({ type: 'PTAR_DELETE_SESSION', sessionId: second.active.id });
+  assert.equal(completedDelete.ok, true);
+  assert.equal(storage.ptarSessions.length, 0);
+});
+
 test('background clear all removes active and completed sessions', async () => {
   const { storage, send } = await createHarness();
   await send({ type: 'PTAR_START', tabId: 1 });

@@ -142,3 +142,25 @@ Build a Chrome Manifest V3 extension that records browser interactions and runti
 3. WHEN the user cancels the rename action or presses Escape, the System SHALL close the editor and preserve the previous name.
 4. WHEN a recording has a custom name, the System SHALL display that name in the session list, recording detail, popup status, and Markdown report.
 5. WHEN the user renames an active recording, the System SHALL preserve the custom name when the recording completes.
+
+### Requirement 12: Hover and Tooltip Capture
+
+**User Story:** As a tester, I want hover targets and tooltip text recorded, so that I can understand interactions that reveal additional information.
+
+#### Acceptance Criteria
+
+1. WHEN the user hovers over an element with a native `title`, `data-tooltip`, `aria-describedby`, or visible custom tooltip, the System SHALL record a hover event after a 300 ms debounce.
+2. WHEN a custom tooltip is inserted or updated within 3000 ms after a hover, the System SHALL record the visible tooltip text with the hovered target.
+3. WHEN identical tooltip text for the same target appears within 1000 ms, the System SHALL suppress the duplicate.
+4. WHEN a hover event is exported, the System SHALL include the target descriptor and tooltip text in the Markdown report.
+
+### Requirement 13: Recording Deletion
+
+**User Story:** As a user, I want to delete a recording session, so that I can remove unwanted local records.
+
+#### Acceptance Criteria
+
+1. WHEN the user activates Delete on a selected recording and confirms, the System SHALL remove that recording from local storage.
+2. WHEN the user deletes an active recording, the System SHALL stop capture, clear the recording indicator, and remove the active session.
+3. WHEN deletion completes, the System SHALL refresh the session list and select the next available recording.
+4. WHEN the user cancels the confirmation, the System SHALL preserve the recording.

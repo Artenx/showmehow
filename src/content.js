@@ -9,8 +9,12 @@
   let indicatorHost = null;
   let indicatorText = null;
   let scrollTimer = null;
+  let hoverTimer = null;
+  let hoverElement = null;
+  let lastHoverAt = 0;
   let lastInteractionAt = 0;
   let lastMessage = { text: '', selector: '', at: 0 };
+  let lastTooltip = { text: '', selector: '', at: 0 };
   const inputTimers = new Map();
 
   function isExtensionElement(element) {
@@ -95,6 +99,79 @@
     sendEvent('click', PTAR_I18N.t('event.click', { tag: description.tag || 'element', label }), description);
   }
 
+  function findTooltip(element) {
+    const title = element.getAttribute?.('title');
+    if (title) return { text: title, source: 'title' };
+    const dataTooltip = element.getAttribute?.('data-tooltip');
+    if (dataTooltip) {
+      if (/^[#.]/.test(dataTooltip)) {
+        try {
+          const target = document.querySelector(dataTooltip);
+          const text = target ? PTAR.getElementText(target, 1000) : '';
+          if (text) return { text, source: 'data-tooltip' };
+        } catch {
+          return { text: dataTooltip, source: 'data-tooltip' };
+        }
+      }
+      return { text: dataTooltip, source: 'data-tooltip' };
+    }
+    const describedBy = element.getAttribute?.('aria-describedby');
+    if (describedBy) {
+      const text = describedBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent || '').join(' ').trim();
+      if (text) return { text, source: 'aria-describedby' };
+    }
+    const tooltip = [...document.querySelectorAll(PTAR.TOOLTIP_SELECTOR)].find((candidate) => {
+      return !isExtensionElement(candidate) && PTAR.isVisible(candidate) && PTAR.getElementText(candidate, 1000);
+    });
+    return tooltip ? { text: PTAR.getElementText(tooltip, 1000), source: 'dom' } : null;
+  }
+
+  function recordHover(element, tooltip, source) {
+    if (!recording || !element || !tooltip || isExtensionElement(element)) return;
+    const description = PTAR.describeElement(element);
+    const now = Date.now();
+    if (lastTooltip.text === tooltip && lastTooltip.selector === description.selector && now - lastTooltip.at < PTAR.MESSAGE_DEDUPE_MS) return;
+    lastTooltip = { text: tooltip, selector: description.selector, at: now };
+    lastInteractionAt = now;
+    const label = description.text ? ` "${description.text}"` : '';
+    sendEvent('hover', PTAR_I18N.t('event.hover', {
+      tag: description.tag || 'element',
+      label,
+      tooltip: ` - ${tooltip}`
+    }), {
+      ...description,
+      tooltip,
+      source
+    });
+  }
+
+  function captureHover(element) {
+    const tooltip = findTooltip(element);
+    if (tooltip) recordHover(element, tooltip.text, tooltip.source);
+  }
+
+  function handleMouseover(event) {
+    if (!recording) return;
+    const element = eventElement(event);
+    if (!(element instanceof Element) || isExtensionElement(element)) return;
+    if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) return;
+    if (hoverTimer) clearTimeout(hoverTimer);
+    hoverElement = element;
+    lastHoverAt = Date.now();
+    hoverTimer = setTimeout(() => {
+      hoverTimer = null;
+      captureHover(element);
+    }, PTAR.HOVER_DEBOUNCE_MS);
+  }
+
+  function handleMouseout(event) {
+    if (!hoverElement) return;
+    if (event.relatedTarget instanceof Node && hoverElement.contains(event.relatedTarget)) return;
+    if (hoverTimer) clearTimeout(hoverTimer);
+    hoverTimer = null;
+    hoverElement = null;
+  }
+
   function flushInput(element) {
     const timer = inputTimers.get(element);
     if (timer) clearTimeout(timer);
@@ -165,31 +242,42 @@
     }, PTAR.SCROLL_DEBOUNCE_MS);
   }
 
-  function collectMessageCandidates(node) {
+  function collectCandidates(node, selector) {
     if (!(node instanceof Element)) return [];
     const candidates = [];
-    if (node.matches(PTAR.PAGE_MESSAGE_SELECTOR)) candidates.push(node);
-    candidates.push(...node.querySelectorAll(PTAR.PAGE_MESSAGE_SELECTOR));
+    if (node.matches(selector)) candidates.push(node);
+    candidates.push(...node.querySelectorAll(selector));
     return candidates;
   }
 
   function handleMutations(mutations) {
     if (!recording) return;
-    const candidates = new Set();
+    const messageCandidates = new Set();
+    const tooltipCandidates = new Set();
     for (const mutation of mutations) {
       if (mutation.type === 'childList') {
         for (const node of mutation.addedNodes) {
-          for (const candidate of collectMessageCandidates(node)) candidates.add(candidate);
+          for (const candidate of collectCandidates(node, PTAR.PAGE_MESSAGE_SELECTOR)) messageCandidates.add(candidate);
+          for (const candidate of collectCandidates(node, PTAR.TOOLTIP_SELECTOR)) tooltipCandidates.add(candidate);
         }
       } else if (mutation.type === 'attributes') {
         if (mutation.target instanceof Element && mutation.target.matches(PTAR.PAGE_MESSAGE_SELECTOR)) {
-          candidates.add(mutation.target);
+          messageCandidates.add(mutation.target);
         }
-      } else if (mutation.type === 'characterData' && mutation.target.parentElement?.matches(PTAR.PAGE_MESSAGE_SELECTOR)) {
-        candidates.add(mutation.target.parentElement);
+        if (mutation.target instanceof Element && mutation.target.matches(PTAR.TOOLTIP_SELECTOR)) {
+          tooltipCandidates.add(mutation.target);
+        }
+      } else if (mutation.type === 'characterData' && mutation.target.parentElement) {
+        if (mutation.target.parentElement.matches(PTAR.PAGE_MESSAGE_SELECTOR)) {
+          messageCandidates.add(mutation.target.parentElement);
+        }
+        if (mutation.target.parentElement.matches(PTAR.TOOLTIP_SELECTOR)) {
+          tooltipCandidates.add(mutation.target.parentElement);
+        }
       }
     }
-    for (const candidate of candidates) {
+    for (const candidate of messageCandidates) {
+      if (candidate.matches(PTAR.TOOLTIP_SELECTOR)) continue;
       if (isExtensionElement(candidate) || !PTAR.isVisible(candidate)) continue;
       const text = PTAR.getElementText(candidate, 1000);
       if (!text) continue;
@@ -204,6 +292,12 @@
         associatedWithRecentInteraction: now - lastInteractionAt <= PTAR.MESSAGE_ASSOCIATION_MS
       });
     }
+    for (const candidate of tooltipCandidates) {
+      if (!hoverElement || Date.now() - lastHoverAt > PTAR.MESSAGE_ASSOCIATION_MS) continue;
+      if (isExtensionElement(candidate) || !PTAR.isVisible(candidate)) continue;
+      const text = PTAR.getElementText(candidate, 1000);
+      if (text) recordHover(hoverElement, text, 'dom');
+    }
   }
 
   function startCapture() {
@@ -211,6 +305,8 @@
     recording = true;
     currentStatus = 'recording';
     document.addEventListener('click', handleClick, true);
+    document.addEventListener('mouseover', handleMouseover, true);
+    document.addEventListener('mouseout', handleMouseout, true);
     document.addEventListener('input', handleInput, true);
     document.addEventListener('keydown', handleKeydown, true);
     document.addEventListener('change', handleChange, true);
@@ -222,7 +318,7 @@
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['role', 'aria-live', 'class', 'data-toast', 'data-message', 'data-notice', 'data-error']
+      attributeFilter: ['role', 'aria-live', 'class', 'data-toast', 'data-message', 'data-notice', 'data-error', 'title', 'data-tooltip', 'aria-describedby']
     });
     injectPageHook();
     updateIndicator();
@@ -234,6 +330,9 @@
     observer?.disconnect();
     observer = null;
     if (scrollTimer) clearTimeout(scrollTimer);
+    if (hoverTimer) clearTimeout(hoverTimer);
+    hoverTimer = null;
+    hoverElement = null;
     for (const [element, timer] of inputTimers) clearTimeout(timer);
     inputTimers.clear();
     updateIndicator();
@@ -245,12 +344,17 @@
     observer?.disconnect();
     observer = null;
     document.removeEventListener('click', handleClick, true);
+    document.removeEventListener('mouseover', handleMouseover, true);
+    document.removeEventListener('mouseout', handleMouseout, true);
     document.removeEventListener('input', handleInput, true);
     document.removeEventListener('keydown', handleKeydown, true);
     document.removeEventListener('change', handleChange, true);
     document.removeEventListener('submit', handleSubmit, true);
     document.removeEventListener('scroll', handleScroll, true);
     if (scrollTimer) clearTimeout(scrollTimer);
+    if (hoverTimer) clearTimeout(hoverTimer);
+    hoverTimer = null;
+    hoverElement = null;
     for (const [element, timer] of inputTimers) clearTimeout(timer);
     inputTimers.clear();
     removeIndicator();
@@ -266,6 +370,7 @@
     if (sessionId !== active.id) {
       sessionId = active.id;
       lastMessage = { text: '', selector: '', at: 0 };
+      lastTooltip = { text: '', selector: '', at: 0 };
       lastInteractionAt = 0;
     }
     if (active.status === 'recording') startCapture();
@@ -279,6 +384,11 @@
     }
     if (message.type === 'PTAR_FLUSH') {
       for (const element of [...inputTimers.keys()]) flushInput(element);
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+        if (hoverElement) captureHover(hoverElement);
+      }
       sendResponse({ ok: true });
     }
     return false;

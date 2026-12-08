@@ -4,6 +4,7 @@ shared.MAX_EVENTS = 10000;
 shared.MAX_SESSIONS = 50;
 shared.INPUT_DEBOUNCE_MS = 500;
 shared.SCROLL_DEBOUNCE_MS = 350;
+shared.HOVER_DEBOUNCE_MS = 300;
 shared.MESSAGE_DEDUPE_MS = 1000;
 shared.MESSAGE_ASSOCIATION_MS = 3000;
 shared.PAGE_MESSAGE_SELECTOR = [
@@ -23,6 +24,15 @@ shared.PAGE_MESSAGE_SELECTOR = [
   '[data-message]',
   '[data-notice]',
   '[data-error]'
+].join(',');
+
+shared.TOOLTIP_SELECTOR = [
+  '[role="tooltip"]',
+  '.tooltip',
+  '.tooltiptext',
+  '[class*="tooltip"]',
+  '[id*="tooltip"]',
+  '[data-tooltip]'
 ].join(',');
 
 shared.nowIso = function nowIso() {
@@ -248,6 +258,12 @@ shared.eventSummary = function eventSummary(event) {
       const label = data.text ? ` "${data.text}"` : '';
       return translate('event.click', `Clicked ${tag}${label}`, { tag, label });
     }
+    case 'hover': {
+      const tag = data.tag || 'element';
+      const label = data.text ? ` "${data.text}"` : '';
+      const tooltip = data.tooltip ? ` - ${data.tooltip}` : '';
+      return translate('event.hover', `Hovered ${tag}${label}${tooltip}`, { tag, label, tooltip });
+    }
     case 'input':
       return translate('event.input', `Entered ${data.value || ''} in ${data.placeholder || data.name || data.selector || data.tag}`, {
         value: data.value || '',
@@ -296,6 +312,8 @@ shared.eventDetails = function eventDetails(event) {
   switch (event.type) {
     case 'click':
       return [`${translate('report.target', 'Target')}: ${target}`, data.text ? `${translate('report.text', 'Text')}: ${data.text}` : ''].filter(Boolean).join(' · ');
+    case 'hover':
+      return [`${translate('report.target', 'Target')}: ${target}`, data.tooltip ? `${translate('report.tooltip', 'Tooltip')}: ${data.tooltip}` : ''].filter(Boolean).join(' · ');
     case 'input':
       return [`${translate('report.field', 'Field')}: ${target}`, `${translate('report.value', 'Value')}: ${data.value || ''}`].join(' · ');
     case 'keydown':
@@ -327,7 +345,7 @@ shared.formatMarkdown = function formatMarkdown(session) {
   const ended = session.endedAt ? new Date(session.endedAt) : null;
   const duration = ended ? ended.getTime() - started.getTime() : 0;
   const groups = [
-    ['report.interactions', 'Interactions', ['click', 'input', 'keydown', 'change', 'submit', 'scroll', 'navigation']],
+    ['report.interactions', 'Interactions', ['click', 'hover', 'input', 'keydown', 'change', 'submit', 'scroll', 'navigation']],
     ['report.pageMessages', 'Page Messages', ['page-message']],
     ['report.consoleExceptions', 'Console and Exceptions', ['console', 'exception']],
     ['report.networkFailures', 'Network Failures', ['network']]

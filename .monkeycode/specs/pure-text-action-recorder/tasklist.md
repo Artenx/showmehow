@@ -18,3 +18,9 @@
 - [x] Add manual recording session rename.
   - [x] Support inline rename for active and completed sessions.
   - [x] Persist custom names and synchronize popup, dashboard, and Markdown titles.
+- [x] Add hover and tooltip text capture.
+  - [x] Capture native title, data-tooltip, aria-describedby, and custom DOM tooltips.
+  - [x] Include hover events and tooltip details in Markdown reports.
+- [x] Add single recording deletion.
+  - [x] Support confirmed deletion for active and completed sessions.
+  - [x] Refresh the dashboard after deletion.

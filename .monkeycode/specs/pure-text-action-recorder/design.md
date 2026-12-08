@@ -45,13 +45,15 @@ Message commands:
 - `PTAR_EVENT`: appends a sanitized event to the active recording.
 - `PTAR_CONTENT_READY`: returns the current state to a newly injected content script.
 - `PTAR_RENAME_SESSION`: updates the custom name of an active or completed recording.
+- `PTAR_DELETE_SESSION`: deletes an active or completed recording.
 - `PTAR_CLEAR_ALL`: clears locally stored sessions after user confirmation.
 
 The service worker listens to `chrome.webRequest` completion and error events and records HTTP failures for the active tab.
 
 ### Content Script
 
-- Captures `click`, `input`, `keydown`, `change`, `submit`, and `scroll`.
+- Captures `click`, `hover`, `input`, `keydown`, `change`, `submit`, and `scroll`.
+- Captures native `title`, `data-tooltip`, `aria-describedby`, and custom DOM tooltip text after a hover debounce.
 - Captures SPA navigation through the main-world hook.
 - Observes DOM mutations for alert, toast, status, inline error, and success messages.
 - Uses a Shadow DOM recording indicator.
@@ -107,7 +109,7 @@ The service worker listens to `chrome.webRequest` completion and error events an
 {
   "id": "string",
   "timestamp": "ISO-8601 string",
-  "type": "click | input | keydown | change | submit | scroll | navigation | page-message | console | exception | network",
+  "type": "click | hover | input | keydown | change | submit | scroll | navigation | page-message | console | exception | network",
   "url": "string",
   "summary": "string",
   "data": {}

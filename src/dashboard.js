@@ -12,6 +12,7 @@ const cancelRenameButton = document.getElementById('cancelRenameButton');
 const markdownPreview = document.getElementById('markdownPreview');
 const copyButton = document.getElementById('copyButton');
 const downloadButton = document.getElementById('downloadButton');
+const deleteButton = document.getElementById('deleteButton');
 const clearButton = document.getElementById('clearButton');
 const languageButton = document.getElementById('languageButton');
 const toast = document.getElementById('toast');
@@ -185,6 +186,21 @@ downloadButton.addEventListener('click', () => {
   const stamp = new Date(session.startedAt).toISOString().replace(/[:.]/g, '-');
   PTAR.downloadText(`browser-recording-${stamp}.md`, PTAR.formatMarkdown(session));
   showToast(t('dashboard.downloadStarted'));
+});
+
+deleteButton.addEventListener('click', async () => {
+  const session = sessions.find((item) => item.id === selectedId);
+  if (!session) return;
+  if (!confirm(t('dashboard.confirmDelete'))) return;
+  try {
+    await chrome.runtime.sendMessage({ type: 'PTAR_DELETE_SESSION', sessionId: session.id });
+    selectedId = null;
+    renaming = false;
+    await loadSessions();
+    showToast(t('dashboard.deleted'));
+  } catch {
+    showToast(t('dashboard.deleteFailed'));
+  }
 });
 
 clearButton.addEventListener('click', async () => {

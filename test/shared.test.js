@@ -80,6 +80,27 @@ test('formatMarkdown groups events and escapes user text', () => {
   assert.match(markdown, /failed \\\| retry/);
 });
 
+test('hover events include tooltip content in Markdown', () => {
+  const event = {
+    timestamp: '2026-12-08T00:00:01.000Z',
+    type: 'hover',
+    url: 'https://example.com',
+    summary: 'Hovered button',
+    data: { tag: 'button', text: 'Help', selector: '#help', tooltip: 'Open help center' }
+  };
+  assert.match(PTAR.eventSummary(event), /Hovered button "Help" - Open help center/);
+  const markdown = PTAR.formatMarkdown({
+    startedAt: '2026-12-08T00:00:00.000Z',
+    endedAt: '2026-12-08T00:00:02.000Z',
+    status: 'completed',
+    url: 'https://example.com',
+    title: 'Hover demo',
+    events: [event]
+  });
+  assert.match(markdown, /## Interactions/);
+  assert.match(markdown, /Tooltip: Open help center/);
+});
+
 test('formatMarkdown prefers a custom recording name', () => {
   const markdown = PTAR.formatMarkdown({
     startedAt: '2026-12-08T00:00:00.000Z',

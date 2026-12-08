@@ -178,6 +178,25 @@ async function renameSession(sessionId, rawName) {
   return { ok: true, session };
 }
 
+async function deleteSession(sessionId) {
+  if (activeSession?.id === sessionId) {
+    const tabId = activeSession.tabId;
+    if (persistTimer) {
+      clearTimeout(persistTimer);
+      persistTimer = null;
+    }
+    activeSession = null;
+    await chrome.storage.local.remove('ptarActiveSession');
+    await updateBadge(tabId);
+    await sendState(tabId);
+    return { ok: true };
+  }
+  const stored = await chrome.storage.local.get('ptarSessions');
+  const sessions = (stored.ptarSessions || []).filter((item) => item.id !== sessionId);
+  await chrome.storage.local.set({ ptarSessions: sessions });
+  return { ok: true };
+}
+
 function appendEvent(tabId, event) {
   if (!activeSession || activeSession.tabId !== tabId || activeSession.status !== 'recording') return false;
   if (activeSession.events.length >= MAX_EVENTS) {
@@ -242,6 +261,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return statePayload();
       case 'PTAR_RENAME_SESSION':
         return renameSession(message.sessionId, message.name);
+      case 'PTAR_DELETE_SESSION':
+        return deleteSession(message.sessionId);
       case 'PTAR_CLEAR_ALL': {
         const previousTabId = activeSession?.tabId;
         activeSession = null;
