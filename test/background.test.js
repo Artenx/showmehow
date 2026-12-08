@@ -142,6 +142,21 @@ test('background captures failed HTTP responses for the active tab', async () =>
   assert.doesNotMatch(network.data.url, /abc/);
 });
 
+test('background renames active and completed sessions', async () => {
+  const { storage, send } = await createHarness();
+  const started = await send({ type: 'PTAR_START', tabId: 1 });
+  const sessionId = started.active.id;
+  const activeRename = await send({ type: 'PTAR_RENAME_SESSION', sessionId, name: 'QA Flow' });
+  assert.equal(activeRename.ok, true);
+  assert.equal(activeRename.session.name, 'QA Flow');
+  assert.equal(storage.ptarActiveSession.name, 'QA Flow');
+
+  await send({ type: 'PTAR_STOP', tabId: 1 });
+  const completedRename = await send({ type: 'PTAR_RENAME_SESSION', sessionId, name: 'Final QA' });
+  assert.equal(completedRename.ok, true);
+  assert.equal(storage.ptarSessions[0].name, 'Final QA');
+});
+
 test('background clear all removes active and completed sessions', async () => {
   const { storage, send } = await createHarness();
   await send({ type: 'PTAR_START', tabId: 1 });

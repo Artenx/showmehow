@@ -15,3 +15,6 @@
 - [x] Add the showmeHow brand icon and toolbar assets.
   - [x] Create SVG source and 16/32/48/128 PNG icons.
   - [x] Register manifest icons and display the brand icon in popup and dashboard headers.
+- [x] Add manual recording session rename.
+  - [x] Support inline rename for active and completed sessions.
+  - [x] Persist custom names and synchronize popup, dashboard, and Markdown titles.

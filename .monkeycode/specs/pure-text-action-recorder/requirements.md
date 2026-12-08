@@ -130,3 +130,15 @@ Build a Chrome Manifest V3 extension that records browser interactions and runti
 1. WHEN the extension is installed, the System SHALL display a cursor-and-text-lines icon in the browser toolbar.
 2. WHEN Chrome requests an extension icon, the System SHALL provide 16, 32, 48, and 128 pixel PNG assets.
 3. WHEN the popup or dashboard opens, the System SHALL display the same brand icon in the interface header.
+
+### Requirement 11: Recording Rename
+
+**User Story:** As a user, I want to rename a recording session, so that I can identify it later without relying on the page title.
+
+#### Acceptance Criteria
+
+1. WHEN the user selects a recording and activates Rename, the System SHALL display an editable name field containing the current display name.
+2. WHEN the user saves a non-empty name of 120 characters or fewer, the System SHALL persist the custom name on the recording.
+3. WHEN the user cancels the rename action or presses Escape, the System SHALL close the editor and preserve the previous name.
+4. WHEN a recording has a custom name, the System SHALL display that name in the session list, recording detail, popup status, and Markdown report.
+5. WHEN the user renames an active recording, the System SHALL preserve the custom name when the recording completes.

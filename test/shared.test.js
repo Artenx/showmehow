@@ -80,6 +80,20 @@ test('formatMarkdown groups events and escapes user text', () => {
   assert.match(markdown, /failed \\\| retry/);
 });
 
+test('formatMarkdown prefers a custom recording name', () => {
+  const markdown = PTAR.formatMarkdown({
+    startedAt: '2026-12-08T00:00:00.000Z',
+    endedAt: '2026-12-08T00:00:01.000Z',
+    status: 'completed',
+    url: 'https://example.com',
+    title: 'Page title',
+    name: 'Checkout regression',
+    events: []
+  });
+  assert.match(markdown, /Title: Checkout regression/);
+  assert.doesNotMatch(markdown, /Title: Page title/);
+});
+
 test('isRecordableUrl allows normal websites and blocks browser pages', () => {
   assert.equal(PTAR.isRecordableUrl('https://example.com/path'), true);
   assert.equal(PTAR.isRecordableUrl('http://localhost:3000'), true);

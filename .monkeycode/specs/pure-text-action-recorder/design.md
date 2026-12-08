@@ -44,6 +44,7 @@ Message commands:
 - `PTAR_STOP`: finalizes and persists the active recording.
 - `PTAR_EVENT`: appends a sanitized event to the active recording.
 - `PTAR_CONTENT_READY`: returns the current state to a newly injected content script.
+- `PTAR_RENAME_SESSION`: updates the custom name of an active or completed recording.
 - `PTAR_CLEAR_ALL`: clears locally stored sessions after user confirmation.
 
 The service worker listens to `chrome.webRequest` completion and error events and records HTTP failures for the active tab.
@@ -95,6 +96,7 @@ The service worker listens to `chrome.webRequest` completion and error events an
   "endedAt": "ISO-8601 string",
   "url": "string",
   "title": "string",
+  "name": "string",
   "events": []
 }
 ```

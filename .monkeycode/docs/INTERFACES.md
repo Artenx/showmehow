@@ -13,6 +13,7 @@
 | `PTAR_EVENT` | Content Script | `payload` | 向后端追加一个已清理的事件 |
 | `PTAR_CONTENT_READY` | Content Script | 无 | 请求当前录制状态 |
 | `PTAR_STATE` | Background | `payload` | 将活动会话状态广播到内容脚本 |
+| `PTAR_RENAME_SESSION` | Dashboard | `sessionId`、`name` | 更新活动或已完成录制的自定义名称 |
 | `PTAR_CLEAR_ALL` | Dashboard | 无 | 清空本地活动会话和已完成会话 |
 
 ## 存储键
@@ -23,6 +24,8 @@
 | `ptarSessions` | Session[] | 已完成会话，最多 50 个 |
 | `ptarSettings` | Object | 保留键，当前版本未使用 |
 | `ptarLocale` | String | 界面语言，`en` 或 `zh-CN` |
+
+录制会话的 `name` 字段保存用户自定义名称。界面与 Markdown 优先显示 `name`，未设置时回退到页面 `title`。
 
 ## 事件类型
 

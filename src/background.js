@@ -16,6 +16,7 @@ function statePayload() {
       startedAt: activeSession.startedAt,
       url: activeSession.url,
       title: activeSession.title,
+      name: activeSession.name || '',
       eventCount: activeSession.events.length
     }
   };
@@ -159,6 +160,24 @@ async function stopRecording(tabId) {
   return { ok: true, session: sessions[0] };
 }
 
+async function renameSession(sessionId, rawName) {
+  const name = PTAR.redactText(rawName).trim().slice(0, 120);
+  if (!name) throw new Error(PTAR_I18N.t('errors.emptyName'));
+  if (activeSession?.id === sessionId) {
+    activeSession.name = name;
+    await persistActiveNow();
+    await sendState(activeSession.tabId);
+    return { ok: true, session: activeSession };
+  }
+  const stored = await chrome.storage.local.get('ptarSessions');
+  const sessions = stored.ptarSessions || [];
+  const session = sessions.find((item) => item.id === sessionId);
+  if (!session) throw new Error(PTAR_I18N.t('errors.sessionNotFound'));
+  session.name = name;
+  await chrome.storage.local.set({ ptarSessions: sessions });
+  return { ok: true, session };
+}
+
 function appendEvent(tabId, event) {
   if (!activeSession || activeSession.tabId !== tabId || activeSession.status !== 'recording') return false;
   if (activeSession.events.length >= MAX_EVENTS) {
@@ -221,6 +240,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case 'PTAR_CONTENT_READY':
         await sendState(tabId);
         return statePayload();
+      case 'PTAR_RENAME_SESSION':
+        return renameSession(message.sessionId, message.name);
       case 'PTAR_CLEAR_ALL': {
         const previousTabId = activeSession?.tabId;
         activeSession = null;

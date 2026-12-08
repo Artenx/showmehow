@@ -51,7 +51,7 @@ function render() {
   const statusKey = status === 'recording' ? 'popup.recording' : status === 'paused' ? 'popup.paused' : `status.${status}`;
   statusText.textContent = t(statusKey);
   const elapsed = Date.now() - new Date(activeSession.startedAt).getTime();
-  statusMeta.textContent = `${PTAR.formatDuration(elapsed)} · ${activeSession.title || activeSession.url}`;
+  statusMeta.textContent = `${PTAR.formatDuration(elapsed)} · ${activeSession.name || activeSession.title || activeSession.url}`;
 }
 
 async function refresh() {

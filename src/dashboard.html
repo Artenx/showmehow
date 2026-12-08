@@ -35,8 +35,16 @@
       <div id="detailEmpty" class="detail-empty" data-i18n="dashboard.detailEmpty">Select a recording to view its Markdown report.</div>
       <div id="detailContent" class="detail-content" hidden>
         <div class="detail-header">
-          <div>
-            <h2 id="detailTitle" data-i18n="dashboard.recordingTitle">Recording</h2>
+          <div class="title-block">
+            <div class="title-row">
+              <h2 id="detailTitle" data-i18n="dashboard.recordingTitle">Recording</h2>
+              <button id="renameButton" class="text-button" type="button" data-i18n="dashboard.rename">Rename</button>
+            </div>
+            <form id="renameForm" class="rename-form" hidden>
+              <input id="renameInput" type="text" maxlength="120" required>
+              <button class="primary" type="submit" data-i18n="dashboard.save">Save</button>
+              <button id="cancelRenameButton" type="button" data-i18n="dashboard.cancel">Cancel</button>
+            </form>
             <p id="detailMeta" class="meta"></p>
           </div>
           <div class="actions">

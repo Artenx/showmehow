@@ -342,7 +342,7 @@ shared.formatMarkdown = function formatMarkdown(session) {
     `- ${translate('report.duration', 'Duration')}: ${shared.formatDuration(duration)}`,
     `- ${translate('report.status', 'Status')}: ${translate(`status.${session.status}`, session.status)}`,
     `- ${translate('report.url', 'URL')}: ${shared.escapeMarkdown(session.url || '')}`,
-    `- ${translate('report.titleLabel', 'Title')}: ${shared.escapeMarkdown(session.title || '')}`,
+    `- ${translate('report.titleLabel', 'Title')}: ${shared.escapeMarkdown(session.name || session.title || '')}`,
     `- ${translate('report.events', 'Events')}: ${events.length}`,
     ''
   ];

@@ -5,6 +5,10 @@ const detailEmpty = document.getElementById('detailEmpty');
 const detailContent = document.getElementById('detailContent');
 const detailTitle = document.getElementById('detailTitle');
 const detailMeta = document.getElementById('detailMeta');
+const renameButton = document.getElementById('renameButton');
+const renameForm = document.getElementById('renameForm');
+const renameInput = document.getElementById('renameInput');
+const cancelRenameButton = document.getElementById('cancelRenameButton');
 const markdownPreview = document.getElementById('markdownPreview');
 const copyButton = document.getElementById('copyButton');
 const downloadButton = document.getElementById('downloadButton');
@@ -15,6 +19,7 @@ const toast = document.getElementById('toast');
 let sessions = [];
 let selectedId = null;
 let toastTimer = null;
+let renaming = false;
 
 function t(key, variables) {
   return PTAR_I18N.t(key, variables);
@@ -35,6 +40,7 @@ function formatDate(value) {
 }
 
 function sessionTitle(session) {
+  if (session.name) return session.name;
   if (session.title) return session.title;
   try {
     return new URL(session.url).hostname;
@@ -73,6 +79,9 @@ function renderList() {
     button.append(title, meta);
     button.addEventListener('click', () => {
       selectedId = session.id;
+      renaming = false;
+      renameForm.hidden = true;
+      renameButton.hidden = false;
       renderList();
       renderDetail();
     });
@@ -83,14 +92,19 @@ function renderList() {
 function renderDetail() {
   const session = sessions.find((item) => item.id === selectedId);
   if (!session) {
+    renaming = false;
     detailEmpty.hidden = false;
     detailContent.hidden = true;
+    renameForm.hidden = true;
+    renameButton.hidden = false;
     return;
   }
   detailEmpty.hidden = true;
   detailContent.hidden = false;
   detailTitle.textContent = sessionTitle(session);
   detailTitle.title = sessionTitle(session);
+  renameForm.hidden = !renaming;
+  renameButton.hidden = renaming;
   const duration = session.endedAt ? new Date(session.endedAt) - new Date(session.startedAt) : Date.now() - new Date(session.startedAt);
   detailMeta.textContent = `${formatDate(session.startedAt)} · ${PTAR.formatDuration(duration)} · ${t('popup.events', { count: session.events.length })} · ${statusLabel(session.status)}`;
   markdownPreview.textContent = PTAR.formatMarkdown(session);
@@ -104,6 +118,55 @@ async function loadSessions() {
   renderList();
   renderDetail();
 }
+
+function beginRename() {
+  const session = sessions.find((item) => item.id === selectedId);
+  if (!session) return;
+  renaming = true;
+  renameInput.value = sessionTitle(session);
+  renameInput.setCustomValidity('');
+  renameForm.hidden = false;
+  renameButton.hidden = true;
+  renameInput.focus();
+  renameInput.select();
+}
+
+function cancelRename() {
+  renaming = false;
+  renameForm.hidden = true;
+  renameButton.hidden = false;
+}
+
+renameButton.addEventListener('click', beginRename);
+cancelRenameButton.addEventListener('click', cancelRename);
+renameInput.addEventListener('input', () => renameInput.setCustomValidity(''));
+renameInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    cancelRename();
+  }
+});
+renameForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const session = sessions.find((item) => item.id === selectedId);
+  if (!session) return;
+  const name = renameInput.value.trim();
+  if (!name) {
+    renameInput.setCustomValidity(t('errors.emptyName'));
+    renameInput.reportValidity();
+    return;
+  }
+  try {
+    await chrome.runtime.sendMessage({ type: 'PTAR_RENAME_SESSION', sessionId: session.id, name });
+    session.name = name;
+    cancelRename();
+    renderList();
+    renderDetail();
+    showToast(t('dashboard.renamed'));
+  } catch {
+    showToast(t('dashboard.renameFailed'));
+  }
+});
 
 copyButton.addEventListener('click', async () => {
   const session = sessions.find((item) => item.id === selectedId);
