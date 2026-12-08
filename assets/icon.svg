@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="background" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="0.55" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="20" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#background)"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#shine)"/>
+  <rect x="78" y="44" width="30" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect x="78" y="58" width="23" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.9"/>
+  <rect x="78" y="72" width="16" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.82"/>
+  <polygon points="28,22 28,76 42.4,63.4 52.6,82.6 63.4,77.8 53.2,59.2 73,58" fill="#312E81" stroke="#312E81" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="28,22 28,76 42.4,63.4 52.6,82.6 63.4,77.8 53.2,59.2 73,58" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

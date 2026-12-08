@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>showmeHow Recordings</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-icon" src="../assets/icon-48.png" width="48" height="48" alt="">
+      <div>
+        <h1 data-i18n="app.title">showmeHow Recordings</h1>
+        <p data-i18n="app.subtitle">Local, text-only browser session reports.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="languageButton" class="language-button" type="button" data-i18n-toggle>中文</button>
+      <button id="clearButton" class="danger" type="button" data-i18n="dashboard.clearAll">Clear all</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" data-i18n-aria="dashboard.sessionsAria" aria-label="Saved recordings">
+      <div class="sidebar-heading">
+        <h2 data-i18n="dashboard.sessions">Sessions</h2>
+        <span id="sessionCount" class="count">0</span>
+      </div>
+      <div id="sessionList" class="session-list"></div>
+      <p id="emptyState" class="empty" data-i18n="dashboard.empty">No recordings yet. Start a recording from the extension popup.</p>
+    </aside>
+
+    <section class="detail" aria-live="polite">
+      <div id="detailEmpty" class="detail-empty" data-i18n="dashboard.detailEmpty">Select a recording to view its Markdown report.</div>
+      <div id="detailContent" class="detail-content" hidden>
+        <div class="detail-header">
+          <div>
+            <h2 id="detailTitle" data-i18n="dashboard.recordingTitle">Recording</h2>
+            <p id="detailMeta" class="meta"></p>
+          </div>
+          <div class="actions">
+            <button id="copyButton" class="primary" type="button" data-i18n="dashboard.copy">Copy Markdown</button>
+            <button id="downloadButton" type="button" data-i18n="dashboard.download">Download .md</button>
+          </div>
+        </div>
+        <pre id="markdownPreview" class="markdown-preview"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="shared.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

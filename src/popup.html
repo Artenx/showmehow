@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>showmeHow</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header>
+      <div class="brand">
+        <img class="brand-icon" src="../assets/icon-32.png" width="32" height="32" alt="">
+        <div>
+          <h1>showmeHow</h1>
+          <p class="subtitle" data-i18n="popup.subtitle">Local Markdown reports. No video or screenshots.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="languageButton" class="language-button" type="button" data-i18n-toggle>中文</button>
+        <span id="statusDot" class="status-dot idle" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <section class="status-card" aria-live="polite">
+      <div class="status-row">
+        <span id="statusText" data-i18n="popup.idle">Idle</span>
+        <span id="eventCount" class="badge">0 events</span>
+      </div>
+      <p id="statusMeta" data-i18n="popup.idleMeta">Open a normal website and start recording.</p>
+    </section>
+
+    <section class="controls">
+      <button id="startButton" class="primary" type="button" data-i18n="popup.start">Start recording</button>
+      <button id="pauseButton" type="button" data-i18n="popup.pause" disabled>Pause</button>
+      <button id="resumeButton" type="button" data-i18n="popup.resume" disabled>Resume</button>
+      <button id="stopButton" class="danger" type="button" data-i18n="popup.stop" disabled>Stop</button>
+    </section>
+
+    <p id="errorText" class="error" role="alert"></p>
+
+    <button id="dashboardButton" class="secondary wide" type="button" data-i18n="popup.dashboard">Open recordings dashboard</button>
+    <p class="privacy" data-i18n="popup.privacy">Sensitive fields are masked. Data stays in chrome.storage.local.</p>
+  </main>
+  <script src="shared.js"></script>
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
