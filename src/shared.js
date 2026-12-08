@@ -1,4 +1,4 @@
-const shared = globalThis.PTAR || {};
+var shared = globalThis.PTAR || {};
 
 shared.MAX_EVENTS = 10000;
 shared.MAX_SESSIONS = 50;

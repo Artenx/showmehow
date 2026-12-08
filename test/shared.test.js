@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createContext, runInContext } from 'node:vm';
 import '../src/shared.js';
 
 const PTAR = globalThis.PTAR;
+
+test('shared.js can be injected more than once in the same context', () => {
+  const source = readFileSync(new URL('../src/shared.js', import.meta.url), 'utf8');
+  const context = createContext({});
+  runInContext(source, context);
+  assert.doesNotThrow(() => runInContext(source, context));
+  assert.equal(context.PTAR.MAX_EVENTS, 10000);
+});
 
 test('redactUrl masks credentials and sensitive query parameters', () => {
   const redacted = PTAR.redactUrl('https://user:pass@example.com/path?token=abc&safe=1&session=xyz');
